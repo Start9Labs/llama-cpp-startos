@@ -50,10 +50,10 @@ Selection is StartOS's, from the hardware requirements each variant declares; th
 
 The AMD requirement matches discrete cards by product name rather than excluding integrated ones, because ROCm is unreliable on integrated Radeon graphics and the matcher has no way to express an exclusion.
 
-| Subcontainer                                 | Purpose                                          |
-| -------------------------------------------- | ------------------------------------------------ |
-| `llama-cpp-sub`                              | The `primary` daemon, and the one to `attach` to |
-| `detect-nvidia`, `detect-rocm`, `detect-mem` | Temporary; used to size the model presets        |
+| Subcontainer                                                   | Purpose                                          |
+| -------------------------------------------------------------- | ------------------------------------------------ |
+| `llama-cpp-sub`                                                | The `primary` daemon, and the one to `attach` to |
+| `detect-backend`, `detect-nvidia`, `detect-rocm`, `detect-mem` | Temporary; used to size the model presets        |
 
 ## Volume and Data Layout
 
@@ -238,6 +238,7 @@ architectures:
   - aarch64 # not for the rocm variant
 subcontainers:
   - llama-cpp-sub # the running daemon
+  - detect-backend # temporary; preset sizing
   - detect-nvidia # temporary; preset sizing
   - detect-rocm # temporary; preset sizing
   - detect-mem # temporary; preset sizing
