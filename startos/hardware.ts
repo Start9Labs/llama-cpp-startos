@@ -1,6 +1,5 @@
 import { T } from '@start9labs/start-sdk'
 import { sdk } from './sdk'
-import { variant } from './utils'
 
 export type HardwareTier = 'cpu' | 'nvidia' | 'amd' | 'vulkan'
 
@@ -24,21 +23,43 @@ export async function detectHardware(
   return cached
 }
 
+// `VARIANT` exists only at build time (the bundle reads `generic` at runtime),
+// so the build is recognised by the accelerator backend library its image ships.
+async function detectTier(effects: T.Effects): Promise<HardwareTier> {
+  try {
+    const result = await sdk.SubContainer.withTemp(
+      effects,
+      { imageId: 'llama-cpp' },
+      sdk.Mounts.of(),
+      'detect-backend',
+      (sub) =>
+        sub.exec([
+          'sh',
+          '-c',
+          'for b in cuda:nvidia hip:amd vulkan:vulkan; do [ -e /app/libggml-${b%%:*}.so ] && echo ${b##*:} && exit; done; echo cpu',
+        ]),
+    )
+    const tier =
+      typeof result.stdout === 'string' ? result.stdout.trim() : 'cpu'
+    return tier === 'nvidia' || tier === 'amd' || tier === 'vulkan'
+      ? tier
+      : 'cpu'
+  } catch {
+    return 'cpu'
+  }
+}
+
 async function detect(effects: T.Effects): Promise<HardwareInfo> {
-  if (variant === 'nvidia') {
+  const tier = await detectTier(effects)
+  if (tier === 'nvidia') {
     const mem = await nvidiaMemoryGB(effects)
-    if (mem !== null) return { tier: 'nvidia', memoryGB: mem }
-    return { tier: 'nvidia', memoryGB: await systemMemoryGB(effects) }
+    if (mem !== null) return { tier, memoryGB: mem }
   }
-  if (variant === 'rocm') {
+  if (tier === 'amd') {
     const mem = await rocmMemoryGB(effects)
-    if (mem !== null) return { tier: 'amd', memoryGB: mem }
-    return { tier: 'amd', memoryGB: await systemMemoryGB(effects) }
+    if (mem !== null) return { tier, memoryGB: mem }
   }
-  if (variant === 'vulkan') {
-    return { tier: 'vulkan', memoryGB: await systemMemoryGB(effects) }
-  }
-  return { tier: 'cpu', memoryGB: await systemMemoryGB(effects) }
+  return { tier, memoryGB: await systemMemoryGB(effects) }
 }
 
 async function nvidiaMemoryGB(effects: T.Effects): Promise<number | null> {

@@ -21,13 +21,42 @@ export const uiUsername = 'admin'
 export const generateApiKey = () =>
   utils.getDefaultString({ charset: 'a-z,A-Z,0-9', len: 32 })
 
-export const variant = (process.env.VARIANT || 'generic') as
-  | 'generic'
-  | 'nvidia'
-  | 'rocm'
-  | 'vulkan'
+/**
+ * Start llama-server; if it dies because the Vulkan device cannot run it
+ * (e.g. an Intel Bay Trail iGPU without 16-bit storage), start it again on
+ * the CPU. Any other failure exits unchanged. Only the Vulkan image gets this
+ * (StartOS matches every Intel i915 GPU to it, and product names cannot tell
+ * the usable ones apart). `VARIANT` exists only at build time, so the
+ * launcher recognises that image by its Vulkan backend library at start.
+ * Only the first lines of output, where device errors appear, are kept for
+ * the check, so the log stays small however long the server runs.
+ */
+const vulkanFallbackScript = String.raw`
+log=$(mktemp)
+/app/llama-server "$@" > >(awk -v f="$log" '{ print; fflush() } NR <= 2000 { print > f; fflush(f) }') 2>&1 &
+pid=$!
+trap 'kill -TERM "$pid" 2>/dev/null' TERM INT
+wait "$pid"; rc=$?
+while kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done
+sleep 0.5
+if [ "$rc" -ne 0 ] && grep -qE 'Unsupported device|does not support 16-bit storage' "$log"; then
+  rm -f "$log"
+  echo "$FALLBACK_MESSAGE"
+  # The CPU retry overrides saved device flags.
+  exec /app/llama-server "$@" --device none
+fi
+rm -f "$log"
+exit "$rc"
+`
 
-export const isGpuVariant = variant !== 'generic'
+export const serverLauncher = String.raw`
+if [ -e /app/libggml-vulkan.so ] && command -v bash >/dev/null; then
+  exec bash -c "$VULKAN_FALLBACK_SCRIPT" llama-server "$@"
+fi
+exec /app/llama-server "$@"
+`
+
+export const launcherEnv = { VULKAN_FALLBACK_SCRIPT: vulkanFallbackScript }
 
 export const hfRepoFlags = ['-hf', '-hfr', '--hf-repo']
 

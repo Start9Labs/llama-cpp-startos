@@ -50,10 +50,10 @@ Selection is StartOS's, from the hardware requirements each variant declares; th
 
 The AMD requirement matches discrete cards by product name rather than excluding integrated ones, because ROCm is unreliable on integrated Radeon graphics and the matcher has no way to express an exclusion.
 
-| Subcontainer                                 | Purpose                                          |
-| -------------------------------------------- | ------------------------------------------------ |
-| `llama-cpp-sub`                              | The `primary` daemon, and the one to `attach` to |
-| `detect-nvidia`, `detect-rocm`, `detect-mem` | Temporary; used to size the model presets        |
+| Subcontainer                                                   | Purpose                                          |
+| -------------------------------------------------------------- | ------------------------------------------------ |
+| `llama-cpp-sub`                                                | The `primary` daemon, and the one to `attach` to |
+| `detect-backend`, `detect-nvidia`, `detect-rocm`, `detect-mem` | Temporary; used to size the model presets        |
 
 ## Volume and Data Layout
 
@@ -144,9 +144,9 @@ Chooses what the server runs — either a curated preset or a model of your own.
 - **What it changes:** `model`, `settingsArgs` and `modelSelection` in `store.json`, replacing each entirely, and the chosen model's entry in `modelSettings`.
 - **Cost:** seconds to write, then a restart — and, if the model is not already cached, a download that can take a long time.
 - **Repeat safety:** safe to re-run. Switching back to a previously used model is fast, because the old one is still cached.
-- **Every entry has its own context size, GPU layers and extra flags**, prefilled with what that model last ran with (`modelSettings`), or with the preset's context and full GPU offload the first time. Switching to another model and back keeps them.
+- **Every entry has its own context size, GPU layers and extra flags**, prefilled with what that model last ran with (`modelSettings`), or with the preset's context and GPU layers `-1` the first time. `-1` leaves `-ngl` unset, so llama.cpp fits the layers to free GPU memory; any explicit `-ngl` turns that fitting off. Switching to another model and back keeps them.
 - **The form reopens on the running model**, which stays selectable: change its settings and submit to restart with them. Submitting it unchanged writes the same `model` and `settingsArgs` and does not restart. With nothing chosen yet the form falls back to the hardware-filtered default.
-- **Presets are filtered to your hardware.** The form reads the accelerator's memory — VRAM on NVIDIA and ROCm, system memory otherwise — and disables any preset that would not fit, defaulting to the smallest that does. The field's help text lists every preset with the memory it needs. The estimate is the quantized weights plus roughly a quarter for the context cache.
+- **Presets are filtered to your hardware.** The form reads the accelerator's memory — VRAM on NVIDIA and ROCm, system memory otherwise — and disables other presets that would not fit. The selected model stays enabled even above that estimate; with no selection, the form defaults to the smallest preset that fits. The field's help text lists every preset with the memory it needs. The estimate is the quantized weights plus roughly a quarter for the context cache.
 - **Models already downloaded to the volume appear in the same list**, so a model you fetched before can be reselected without retyping its repo or re-downloading it. A downloaded file that is a preset's quant stays under that preset, while other quants of the same repo get their own entries. A downloaded entry is passed to `llama-server` as `-hf <org>/<repo> -hff <file>` so the exact cached quant is reused; a first-time downloaded entry defaults to an 8192-token context. When the entry is the running model, its repo and file arguments are kept as they were written.
 - **The form shows how much disk downloaded models use**, under the model list.
 - **Delete other downloaded models**, off by default, removes every cache entry except the selected model and its draft model after saving the selection, as Delete Model Cache would one at a time. A selected preset keeps all its cached copies until its next start removes the superseded ones.
@@ -218,6 +218,7 @@ The `main` and `public` volumes are backed up — `sdk.Backups.ofVolumes('main',
 3. **Which accelerator variant you get is decided by StartOS**, from the hardware present; it is not a setting.
 4. **Integrated AMD graphics fall back to the generic CPU build.** ROCm is matched only for discrete cards.
 5. **The Vulkan variant matches Intel GPUs only**, on the `i915` driver.
+   StartOS cannot tell usable Intel GPUs from old ones by product name, so the Vulkan build wraps `llama-server` in `utils.ts` `vulkanFallbackScript`: if it exits with `Unsupported device` or `does not support 16-bit storage` (e.g. an Intel Bay Trail iGPU), it restarts once with `--device none` and logs a notice. Any other failure exits as before. It retries Vulkan first on every start.
 6. **Model presets are filtered by detected memory**, and the fit estimate is approximate — a preset that is enabled can still be tight at large context sizes.
 7. **Extra server flags are split on whitespace**, so quoted arguments containing spaces do not survive.
 8. **Models are excluded from backups.** After a restore, the selected model downloads again on first start.
@@ -237,6 +238,7 @@ architectures:
   - aarch64 # not for the rocm variant
 subcontainers:
   - llama-cpp-sub # the running daemon
+  - detect-backend # temporary; preset sizing
   - detect-nvidia # temporary; preset sizing
   - detect-rocm # temporary; preset sizing
   - detect-mem # temporary; preset sizing

@@ -9,7 +9,13 @@ import {
   listCachedModels,
   readdirSafe,
 } from './modelCache'
-import { apiPort, serveArgsOf, supersededCopies } from './utils'
+import {
+  apiPort,
+  serveArgsOf,
+  supersededCopies,
+  launcherEnv,
+  serverLauncher,
+} from './utils'
 
 export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting llama.cpp!'))
@@ -57,13 +63,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
     })
   }
 
-  const command: [string, ...string[]] = [
-    '/app/llama-server',
+  const serverArgs = [
     ...serveArgs,
     '--host',
     '0.0.0.0',
     '--port',
     String(apiPort),
+  ]
+  const command: [string, ...string[]] = [
+    'sh',
+    '-c',
+    serverLauncher,
+    'llama-server',
+    ...serverArgs,
   ]
 
   return sdk.Daemons.of(effects).addDaemon('primary', {
@@ -73,6 +85,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
       env: {
         LLAMA_CACHE: '/data/models',
         HF_HOME: '/data/huggingface',
+        ...launcherEnv,
+        FALLBACK_MESSAGE: i18n(
+          'llama.cpp cannot use this GPU, so it is running on the CPU instead.',
+        ),
       },
     },
     ready: {
