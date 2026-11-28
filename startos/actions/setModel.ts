@@ -204,6 +204,7 @@ const inputSpec = InputSpec.of({
       ...cachedVariants.map(([id]) => id as string),
       'custom',
     ])
+    if (inUseId) enabledIds.add(inUseId)
     const disabledIds = Object.keys(variants).filter(
       (id) => !enabledIds.has(id),
     )

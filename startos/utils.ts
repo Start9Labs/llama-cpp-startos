@@ -42,7 +42,8 @@ sleep 0.5
 if [ "$rc" -ne 0 ] && grep -qE 'Unsupported device|does not support 16-bit storage' "$log"; then
   rm -f "$log"
   echo "$FALLBACK_MESSAGE"
-  exec /app/llama-server --device none "$@"
+  # The CPU retry overrides saved device flags.
+  exec /app/llama-server "$@" --device none
 fi
 rm -f "$log"
 exit "$rc"
