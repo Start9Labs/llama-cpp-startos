@@ -22,7 +22,9 @@ const { InputSpec, Value, Variants } = sdk
 
 const cachedPrefix = 'cached:'
 const cachedCtx = 8192
-const defaultNgl = 999
+// -1 leaves `-ngl` unset, so llama.cpp fits the layers to free GPU memory.
+// Any explicit `-ngl` turns that fitting off (common/fit.cpp).
+const defaultNgl = -1
 
 const cachedId = (repo: string, file: string) =>
   `${cachedPrefix}${repoFolderName(repo)}:${file}`
@@ -94,11 +96,11 @@ const settingsFields = (defaults: ModelSettings) => ({
   ngl: Value.number({
     name: i18n('GPU layers'),
     description: i18n(
-      'Number of model layers to offload to GPU. Use a large value (e.g. 999) to offload everything; ignored on the generic CPU variant.',
+      'Number of model layers to offload to GPU. -1 (the default) lets llama.cpp fit as many as free GPU memory allows; 999 forces every layer. Ignored on the generic CPU variant.',
     ),
     required: true,
     default: defaults.ngl,
-    min: 0,
+    min: -1,
     max: 999,
     step: 1,
     integer: true,
@@ -253,7 +255,7 @@ const settingsValue = (s: ModelSettings) => ({
 function settingsArgsFor(settings: ModelSettings, gpu: boolean): string[] {
   const args: string[] = []
   if (settings.ctx > 0) args.push('-c', String(settings.ctx))
-  if (gpu) args.push('-ngl', String(settings.ngl))
+  if (gpu && settings.ngl >= 0) args.push('-ngl', String(settings.ngl))
   if (settings.extraArgs) {
     args.push(...settings.extraArgs.split(/\s+/).filter(Boolean))
   }

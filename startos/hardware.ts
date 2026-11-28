@@ -23,8 +23,8 @@ export async function detectHardware(
   return cached
 }
 
-// `variant` is a build-time value (it is `generic` in the running service), so
-// the build is recognised by the accelerator backend library its image ships.
+// `VARIANT` exists only at build time (the bundle reads `generic` at runtime),
+// so the build is recognised by the accelerator backend library its image ships.
 async function detectTier(effects: T.Effects): Promise<HardwareTier> {
   try {
     const result = await sdk.SubContainer.withTemp(

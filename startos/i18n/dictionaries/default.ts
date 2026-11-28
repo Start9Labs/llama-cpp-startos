@@ -28,7 +28,7 @@ const dict = {
   'Context size': 15,
   'Maximum context length in tokens. 0 uses the model default.': 16,
   'GPU layers': 17,
-  'Number of model layers to offload to GPU. Use a large value (e.g. 999) to offload everything; ignored on the generic CPU variant.': 18,
+  'Number of model layers to offload to GPU. -1 (the default) lets llama.cpp fit as many as free GPU memory allows; 999 forces every layer. Ignored on the generic CPU variant.': 18,
   'Extra arguments': 19,
   'Additional llama-server flags, space-separated. Advanced — split on whitespace, so quoted values will not survive.': 20,
   Custom: 21,
