@@ -67,6 +67,7 @@ export default {
     62: 'Elimina todos los modelos descargados excepto el seleccionado aquí y su modelo borrador, liberando su espacio en disco. Un modelo eliminado se vuelve a descargar si lo selecciona más adelante.',
     63: 'Los modelos descargados ocupan ${size} de disco.',
     64: 'Se eliminó ${model}, que el preset seleccionado ya no usa.',
+    65: 'llama.cpp no puede usar esta GPU, así que se ejecuta en la CPU.',
   },
   de_DE: {
     0: 'Starte llama.cpp!',
@@ -134,6 +135,7 @@ export default {
     62: 'Entfernt alle heruntergeladenen Modelle außer dem hier ausgewählten und seinem Entwurfsmodell und gibt ihren Speicherplatz frei. Ein gelöschtes Modell wird erneut heruntergeladen, wenn Sie es später auswählen.',
     63: 'Heruntergeladene Modelle belegen ${size} Speicherplatz.',
     64: '${model} wurde entfernt, da das ausgewählte Preset es nicht mehr verwendet.',
+    65: 'llama.cpp kann diese GPU nicht nutzen und läuft deshalb stattdessen auf der CPU.',
   },
   pl_PL: {
     0: 'Uruchamianie llama.cpp!',
@@ -201,6 +203,7 @@ export default {
     62: 'Usuwa wszystkie pobrane modele oprócz wybranego tutaj i jego modelu szkicowego, zwalniając miejsce na dysku. Usunięty model zostanie pobrany ponownie, jeśli wybierzesz go później.',
     63: 'Pobrane modele zajmują ${size} na dysku.',
     64: 'Usunięto ${model}, którego wybrany preset już nie używa.',
+    65: 'llama.cpp nie może użyć tego GPU, więc działa na procesorze.',
   },
   fr_FR: {
     0: 'Démarrage de llama.cpp !',
@@ -268,5 +271,6 @@ export default {
     62: 'Supprime tous les modèles téléchargés sauf celui sélectionné ici et son modèle brouillon, libérant leur espace disque. Un modèle supprimé est retéléchargé si vous le sélectionnez plus tard.',
     63: 'Les modèles téléchargés occupent ${size} d’espace disque.',
     64: '${model} a été supprimé, car le préréglage sélectionné ne l’utilise plus.',
+    65: 'llama.cpp ne peut pas utiliser ce GPU et s’exécute donc sur le CPU.',
   },
 } satisfies Record<string, LangDict>

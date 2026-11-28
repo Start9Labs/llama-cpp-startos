@@ -15,12 +15,7 @@ import {
   targetFile,
   type CachedModel,
 } from '../modelCache'
-import {
-  cacheEntriesInUse,
-  isGpuVariant,
-  matchingPreset,
-  sameRef,
-} from '../utils'
+import { cacheEntriesInUse, matchingPreset, sameRef } from '../utils'
 import { models } from './presets'
 
 const { InputSpec, Value, Variants } = sdk
@@ -255,10 +250,10 @@ const settingsValue = (s: ModelSettings) => ({
   extraArgs: s.extraArgs ?? null,
 })
 
-function settingsArgsFor(settings: ModelSettings): string[] {
+function settingsArgsFor(settings: ModelSettings, gpu: boolean): string[] {
   const args: string[] = []
   if (settings.ctx > 0) args.push('-c', String(settings.ctx))
-  if (isGpuVariant) args.push('-ngl', String(settings.ngl))
+  if (gpu) args.push('-ngl', String(settings.ngl))
   if (settings.extraArgs) {
     args.push(...settings.extraArgs.split(/\s+/).filter(Boolean))
   }
@@ -369,7 +364,8 @@ export const setModel = sdk.Action.withInput(
       hfRepo: model.hfRepo,
       hfFile: model.hfFile,
     }
-    const settingsArgs = settingsArgsFor(settings)
+    const { tier } = await detectHardware(effects)
+    const settingsArgs = settingsArgsFor(settings, tier !== 'cpu')
     await storeJson.merge(effects, {
       model: modelRef,
       settingsArgs,

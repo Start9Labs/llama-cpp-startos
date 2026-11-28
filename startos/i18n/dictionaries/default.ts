@@ -3,6 +3,7 @@ export const DEFAULT_LANG = 'en_US'
 const dict = {
   // main.ts
   'Removed ${model}, which the selected preset no longer uses.': 64,
+  'llama.cpp cannot use this GPU, so it is running on the CPU instead.': 65,
   'Starting llama.cpp!': 0,
   'llama.cpp API': 1,
   'The llama.cpp API is ready': 2,

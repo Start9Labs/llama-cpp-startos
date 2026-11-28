@@ -218,6 +218,7 @@ The `main` and `public` volumes are backed up — `sdk.Backups.ofVolumes('main',
 3. **Which accelerator variant you get is decided by StartOS**, from the hardware present; it is not a setting.
 4. **Integrated AMD graphics fall back to the generic CPU build.** ROCm is matched only for discrete cards.
 5. **The Vulkan variant matches Intel GPUs only**, on the `i915` driver.
+   StartOS cannot tell usable Intel GPUs from old ones by product name, so the Vulkan build wraps `llama-server` in `utils.ts` `vulkanFallbackScript`: if it exits with `Unsupported device` or `does not support 16-bit storage` (e.g. an Intel Bay Trail iGPU), it restarts once with `--device none` and logs a notice. Any other failure exits as before. It retries Vulkan first on every start.
 6. **Model presets are filtered by detected memory**, and the fit estimate is approximate — a preset that is enabled can still be tight at large context sizes.
 7. **Extra server flags are split on whitespace**, so quoted arguments containing spaces do not survive.
 8. **Models are excluded from backups.** After a restore, the selected model downloads again on first start.
