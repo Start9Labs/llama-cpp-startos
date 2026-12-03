@@ -1,17 +1,31 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 import { storeJson } from '../fileModels/store.json'
-import { withoutOption } from '../utils'
+import { optionName, splitExtraArgs } from '../utils'
 
 // A deprecated no-op through b12110; from b12359 llama-server refuses to
 // start with it.
-const removedFlags = ['-dt', '--defrag-thold']
+const defragFlags = ['-dt', '--defrag-thold']
 
-const withoutRemoved = (args: string[]) => withoutOption(args, removedFlags)
+// A spelling not followed by a number is another option's value at b12110.
+function withoutDefrag(args: string[]) {
+  const kept: string[] = []
+  for (let i = 0; i < args.length; i++) {
+    const next = args[i + 1]
+    if (
+      defragFlags.includes(optionName(args[i])) &&
+      next !== undefined &&
+      !Number.isNaN(parseFloat(next))
+    ) {
+      i++
+    } else kept.push(args[i])
+  }
+  return kept
+}
 
 const cleanExtraArgs = <S extends { extraArgs?: string }>(s: S): S => {
   if (!s.extraArgs) return s
-  const args = s.extraArgs.split(/\s+/).filter(Boolean)
-  const kept = withoutRemoved(args)
+  const args = splitExtraArgs(s.extraArgs)
+  const kept = withoutDefrag(args)
   if (kept.length === args.length) return s
   return { ...s, extraArgs: kept.join(' ') || undefined }
 }
@@ -74,8 +88,7 @@ Notes de version complètes : ${links}`,
         const custom = store.modelSelection?.custom
         return {
           ...store,
-          settingsArgs:
-            store.settingsArgs && withoutRemoved(store.settingsArgs),
+          settingsArgs: store.settingsArgs && withoutDefrag(store.settingsArgs),
           modelSelection: store.modelSelection && {
             ...store.modelSelection,
             custom: custom && cleanExtraArgs(custom),

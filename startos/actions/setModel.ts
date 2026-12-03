@@ -15,7 +15,12 @@ import {
   targetFile,
   type CachedModel,
 } from '../modelCache'
-import { cacheEntriesInUse, matchingPreset, sameRef } from '../utils'
+import {
+  cacheEntriesInUse,
+  matchingPreset,
+  sameRef,
+  splitExtraArgs,
+} from '../utils'
 import { models } from './presets'
 
 const { InputSpec, Value, Variants } = sdk
@@ -258,7 +263,7 @@ function settingsArgsFor(settings: ModelSettings, gpu: boolean): string[] {
   if (settings.ctx > 0) args.push('-c', String(settings.ctx))
   if (gpu && settings.ngl >= 0) args.push('-ngl', String(settings.ngl))
   if (settings.extraArgs) {
-    args.push(...settings.extraArgs.split(/\s+/).filter(Boolean))
+    args.push(...splitExtraArgs(settings.extraArgs))
   }
   return args
 }
