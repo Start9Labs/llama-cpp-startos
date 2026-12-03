@@ -69,14 +69,17 @@ export const hfDraftRepoFlags = [
   '--hf-repo-draft',
 ]
 
+// llama-server accepts underscores in long option names.
+export const optionName = (arg: string) =>
+  arg.startsWith('--') ? arg.replaceAll('_', '-') : arg
+
+export const splitExtraArgs = (extraArgs: string) =>
+  extraArgs.split(/\s+/).filter(Boolean)
+
 export function lastOptionValue(args: string[], flags: string[]) {
   let value: string | undefined
   for (let i = 0; i < args.length; i++) {
-    // llama-server accepts underscores in long option names.
-    const flag = args[i].startsWith('--')
-      ? args[i].replaceAll('_', '-')
-      : args[i]
-    if (flags.includes(flag)) value = args[++i]
+    if (flags.includes(optionName(args[i]))) value = args[++i]
   }
   return value
 }
