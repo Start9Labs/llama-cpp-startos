@@ -37,7 +37,7 @@
 
 Requires StartOS 0.4.1 or later.
 
-The upstream image runs with its CA store upgraded by the root `Dockerfile` (a temporary layer that comes out once upstream ships an image built on a fixed store). **The package is built four times** — one variant per accelerator — and StartOS installs whichever matches your hardware. Images are pinned to the upstream build at a stable release's commit; the package's upstream version is that build number with the `b` prefix removed.
+The upstream image runs with its CA store upgraded by the root `Dockerfile` (a temporary layer that comes out once upstream ships an image built on a fixed store). **The package is built four times** — one variant per accelerator — and StartOS installs whichever matches your hardware. Images are pinned to a stable release's tag; the package's upstream version is the build number of that release's commit, with the `b` prefix removed.
 
 | Variant   | Upstream image | Architectures   | Selected when                                |
 | --------- | -------------- | --------------- | -------------------------------------------- |

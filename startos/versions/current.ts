@@ -1,25 +1,71 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 import { storeJson } from '../fileModels/store.json'
+import { withoutOption } from '../utils'
 
-// No earlier release passed `-ngl` (its GPU check read the build-time
-// VARIANT), so a saved 999 always ran as llama.cpp's automatic fit. Keep it
-// that way: 999 becomes the new -1 default, which leaves `-ngl` unset.
-const keepAutoFit = <S extends { ngl: number }>(s: S): S =>
-  s.ngl === 999 ? { ...s, ngl: -1 } : s
+// A deprecated no-op through b12110; from b12359 llama-server refuses to
+// start with it.
+const removedFlags = ['-dt', '--defrag-thold']
+
+const withoutRemoved = (args: string[]) => withoutOption(args, removedFlags)
+
+const cleanExtraArgs = <S extends { extraArgs?: string }>(s: S): S => {
+  if (!s.extraArgs) return s
+  const args = s.extraArgs.split(/\s+/).filter(Boolean)
+  const kept = withoutRemoved(args)
+  if (kept.length === args.length) return s
+  return { ...s, extraArgs: kept.join(' ') || undefined }
+}
+
+const links = `[v1.0.0](https://github.com/ggml-org/llama.cpp/releases/tag/v1.0.0) · [v1.1.0](https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0) · [b12110…b12774](https://github.com/ggml-org/llama.cpp/compare/b12110...b12774)`
 
 export const current = VersionInfo.of({
-  version: '12110:2',
+  version: '12774:0',
   releaseNotes: {
-    en_US:
-      "The Vulkan build now falls back to the CPU when the server's Intel GPU is too old to run models, instead of crash-looping; the service logs say when it does. Model presets are now sized by the GPU's own memory. GPU layers now default to -1, which lets llama.cpp fit the model to free GPU memory, and a number you set there is now applied.",
-    es_ES:
-      'La versión Vulkan ahora recurre a la CPU cuando la GPU Intel del servidor es demasiado antigua para ejecutar modelos, en lugar de reiniciarse sin fin; los registros del servicio lo indican cuando ocurre. Los ajustes preestablecidos de modelos ahora se dimensionan según la memoria propia de la GPU. Las capas de GPU ahora tienen -1 como valor predeterminado, que deja que llama.cpp ajuste el modelo a la memoria libre de la GPU, y un número que establezca ahí ahora se aplica.',
-    de_DE:
-      'Die Vulkan-Variante weicht jetzt auf die CPU aus, wenn die Intel-GPU des Servers zu alt ist, um Modelle auszuführen, statt endlos neu zu starten; die Dienstprotokolle vermerken das. Die Modellvorgaben richten sich jetzt nach dem eigenen Speicher der GPU. GPU-Layer stehen jetzt standardmäßig auf -1, womit llama.cpp das Modell an den freien GPU-Speicher anpasst, und eine dort eingetragene Zahl wird jetzt angewendet.',
-    pl_PL:
-      'Wersja Vulkan przechodzi teraz na procesor, gdy karta Intel w serwerze jest zbyt stara, by uruchamiać modele, zamiast restartować się w pętli; logi usługi informują, kiedy to nastąpi. Gotowe ustawienia modeli są teraz dobierane według własnej pamięci karty graficznej. Warstwy GPU mają teraz domyślnie wartość -1, dzięki której llama.cpp dopasowuje model do wolnej pamięci GPU, a liczba ustawiona przez Ciebie jest teraz stosowana.',
-    fr_FR:
-      'La version Vulkan bascule désormais sur le CPU lorsque le GPU Intel du serveur est trop ancien pour exécuter des modèles, au lieu de redémarrer en boucle ; les journaux du service le signalent. Les préréglages de modèles sont désormais dimensionnés selon la mémoire propre du GPU. Les couches GPU valent désormais -1 par défaut, ce qui laisse llama.cpp ajuster le modèle à la mémoire GPU libre, et un nombre que vous y indiquez est désormais appliqué.',
+    en_US: `Updated llama.cpp to v1.1.0 (build b12774).
+
+- Redesigned chat web UI, now called Llama Chat: chat groups, message search, voice messages and dictation, a live markdown editor and a faster first load
+- New models, including Kimi-K3.1, MiniMax-M3.1, Ripple and Inkling 2, and an OpenAI-compatible text-to-speech endpoint for speech models
+- Faster inference on NVIDIA, AMD and Intel GPUs and on ARM CPUs, and an optional FP8 KV cache that uses less memory
+- Hardened the server against cross-site requests and server-side request forgery
+- llama.cpp no longer accepts \`--defrag-thold\`; it is removed from your extra arguments so the server keeps starting
+
+Full release notes: ${links}`,
+    es_ES: `Actualiza llama.cpp a v1.1.0 (compilación b12774).
+
+- Interfaz web de chat rediseñada, ahora llamada Llama Chat: grupos de chats, búsqueda de mensajes, mensajes de voz y dictado, un editor de markdown en vivo y una primera carga más rápida
+- Nuevos modelos, entre ellos Kimi-K3.1, MiniMax-M3.1, Ripple e Inkling 2, y un endpoint de texto a voz compatible con OpenAI para modelos de voz
+- Inferencia más rápida en GPU NVIDIA, AMD e Intel y en CPU ARM, y una caché KV FP8 opcional que usa menos memoria
+- Servidor reforzado contra solicitudes entre sitios y falsificación de solicitudes del lado del servidor
+- llama.cpp ya no acepta \`--defrag-thold\`; se elimina de sus argumentos adicionales para que el servidor siga arrancando
+
+Notas completas: ${links}`,
+    de_DE: `Aktualisiert llama.cpp auf v1.1.0 (Build b12774).
+
+- Überarbeitete Chat-Weboberfläche, jetzt Llama Chat genannt: Chat-Gruppen, Nachrichtensuche, Sprachnachrichten und Diktat, ein Live-Markdown-Editor und ein schnellerer erster Start
+- Neue Modelle, darunter Kimi-K3.1, MiniMax-M3.1, Ripple und Inkling 2, sowie ein OpenAI-kompatibler Text-to-Speech-Endpunkt für Sprachmodelle
+- Schnellere Inferenz auf NVIDIA-, AMD- und Intel-GPUs sowie ARM-CPUs und ein optionaler FP8-KV-Cache mit geringerem Speicherbedarf
+- Server gegen Cross-Site-Anfragen und Server-Side Request Forgery gehärtet
+- llama.cpp akzeptiert \`--defrag-thold\` nicht mehr; es wird aus Ihren zusätzlichen Argumenten entfernt, damit der Server weiter startet
+
+Vollständige Versionshinweise: ${links}`,
+    pl_PL: `Aktualizuje llama.cpp do v1.1.0 (kompilacja b12774).
+
+- Przeprojektowany webowy interfejs czatu, teraz pod nazwą Llama Chat: grupy czatów, wyszukiwanie wiadomości, wiadomości głosowe i dyktowanie, edytor markdown na żywo i szybsze pierwsze ładowanie
+- Nowe modele, m.in. Kimi-K3.1, MiniMax-M3.1, Ripple i Inkling 2, oraz zgodny z OpenAI endpoint zamiany tekstu na mowę dla modeli mowy
+- Szybsze wnioskowanie na kartach NVIDIA, AMD i Intel oraz procesorach ARM, a także opcjonalna pamięć podręczna KV w FP8, która zużywa mniej pamięci
+- Wzmocniona ochrona serwera przed żądaniami międzywitrynowymi i fałszowaniem żądań po stronie serwera
+- llama.cpp nie akceptuje już \`--defrag-thold\`; flaga zostaje usunięta z dodatkowych argumentów, aby serwer nadal się uruchamiał
+
+Pełne informacje o wydaniu: ${links}`,
+    fr_FR: `Met à jour llama.cpp vers v1.1.0 (version b12774).
+
+- Interface web de chat repensée, désormais appelée Llama Chat : groupes de discussions, recherche de messages, messages vocaux et dictée, éditeur markdown en direct et premier chargement plus rapide
+- Nouveaux modèles, dont Kimi-K3.1, MiniMax-M3.1, Ripple et Inkling 2, et un point de terminaison de synthèse vocale compatible OpenAI pour les modèles vocaux
+- Inférence plus rapide sur les GPU NVIDIA, AMD et Intel et sur les CPU ARM, et un cache KV FP8 optionnel qui utilise moins de mémoire
+- Serveur renforcé contre les requêtes intersites et la falsification de requêtes côté serveur
+- llama.cpp n'accepte plus \`--defrag-thold\` ; il est retiré de vos arguments supplémentaires pour que le serveur continue de démarrer
+
+Notes de version complètes : ${links}`,
   },
   migrations: {
     up: async ({ effects }) => {
@@ -28,11 +74,13 @@ export const current = VersionInfo.of({
         const custom = store.modelSelection?.custom
         return {
           ...store,
+          settingsArgs:
+            store.settingsArgs && withoutRemoved(store.settingsArgs),
           modelSelection: store.modelSelection && {
             ...store.modelSelection,
-            custom: custom && keepAutoFit(custom),
+            custom: custom && cleanExtraArgs(custom),
           },
-          modelSettings: store.modelSettings?.map(keepAutoFit),
+          modelSettings: store.modelSettings?.map(cleanExtraArgs),
         }
       })
     },

@@ -34,7 +34,7 @@ verified, tried, and decided belongs in the commit message and the PR body.
 
 ## This repo
 
-- **One repo, four builds.** `VARIANT` (the `Makefile` targets) selects the image, architectures and `hardwareRequirements` for `generic`, `nvidia`, `rocm` and `vulkan`. Bump `upstreamBuild` in `startos/manifest/index.ts` once; every variant follows.
+- **One repo, four builds.** `VARIANT` (the `Makefile` targets) selects the image, architectures and `hardwareRequirements` for `generic`, `nvidia`, `rocm` and `vulkan`. Bump `upstreamTag` in `startos/manifest/index.ts` once; every variant follows.
 - **Don't widen the AMD matcher to a bare `amdgpu` match.** ROCm fails on integrated Radeon, and StartOS's regex engine has no lookahead to exclude them, so it stays a positive allowlist of discrete product names.
 - **Don't shorten the health check's one-hour grace period.** It covers the model download on first start.
 - **New presets go in `startos/actions/presets.ts`**, with `minMemoryGB` set to the weights plus roughly 25% for the KV cache, and must pass `UPDATING.md`'s preset check: a public, ungated repo, the publisher's own where one exists.

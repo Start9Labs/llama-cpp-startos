@@ -69,16 +69,26 @@ export const hfDraftRepoFlags = [
   '--hf-repo-draft',
 ]
 
+// llama-server accepts underscores in long option names.
+const optionName = (arg: string) =>
+  arg.startsWith('--') ? arg.replaceAll('_', '-') : arg
+
 export function lastOptionValue(args: string[], flags: string[]) {
   let value: string | undefined
   for (let i = 0; i < args.length; i++) {
-    // llama-server accepts underscores in long option names.
-    const flag = args[i].startsWith('--')
-      ? args[i].replaceAll('_', '-')
-      : args[i]
-    if (flags.includes(flag)) value = args[++i]
+    if (flags.includes(optionName(args[i]))) value = args[++i]
   }
   return value
+}
+
+// The arguments without any of `flags` and the value following each.
+export function withoutOption(args: string[], flags: string[]) {
+  const kept: string[] = []
+  for (let i = 0; i < args.length; i++) {
+    if (flags.includes(optionName(args[i]))) i++
+    else kept.push(args[i])
+  }
+  return kept
 }
 
 // Every repo the preset has served, current first.

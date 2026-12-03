@@ -6,14 +6,14 @@ const variant = process.env.VARIANT || 'generic'
 type Mutable<T> = { -readonly [K in keyof T]: Mutable<T[K]> }
 const mutable = <T>(value: T): Mutable<T> => value as Mutable<T>
 
-const upstreamBuild = 'b12110'
+const upstreamTag = 'v1.1.0'
 
 const imageConfigs = {
   generic: {
     source: {
       dockerBuild: {
         buildArgs: {
-          IMAGE: `ghcr.io/ggml-org/llama.cpp:server-${upstreamBuild}`,
+          IMAGE: `ghcr.io/ggml-org/llama.cpp:server-${upstreamTag}`,
         },
       },
     },
@@ -24,7 +24,7 @@ const imageConfigs = {
     source: {
       dockerBuild: {
         buildArgs: {
-          IMAGE: `ghcr.io/ggml-org/llama.cpp:server-cuda-${upstreamBuild}`,
+          IMAGE: `ghcr.io/ggml-org/llama.cpp:server-cuda-${upstreamTag}`,
         },
       },
     },
@@ -36,7 +36,7 @@ const imageConfigs = {
     source: {
       dockerBuild: {
         buildArgs: {
-          IMAGE: `ghcr.io/ggml-org/llama.cpp:server-rocm-${upstreamBuild}`,
+          IMAGE: `ghcr.io/ggml-org/llama.cpp:server-rocm-${upstreamTag}`,
         },
       },
     },
@@ -47,7 +47,7 @@ const imageConfigs = {
     source: {
       dockerBuild: {
         buildArgs: {
-          IMAGE: `ghcr.io/ggml-org/llama.cpp:server-vulkan-${upstreamBuild}`,
+          IMAGE: `ghcr.io/ggml-org/llama.cpp:server-vulkan-${upstreamTag}`,
         },
       },
     },
