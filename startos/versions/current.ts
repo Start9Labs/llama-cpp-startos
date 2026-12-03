@@ -6,18 +6,45 @@ import { optionName, splitExtraArgs } from '../utils'
 // start with it.
 const defragFlags = ['-dt', '--defrag-thold']
 
-// A spelling not followed by a number is another option's value at b12110.
+// Operand counts other than one, from b12110 common/arg.cpp.
+const b12110OperandCounts = new Map<string, number>(
+  `--agent --backend-sampling --cache-idle-slots --cache-list --cache-prompt
+--check-tensors --completion-bash --connect --cont-batching --context-shift
+--cors-credentials --cpu-moe --cpu-moe-draft --embd-gemma-default
+--embedding --embeddings --escape --fim-qwen-1.5b-default
+--fim-qwen-14b-spec --fim-qwen-30b-default --fim-qwen-3b-default
+--fim-qwen-7b-default --fim-qwen-7b-spec --gpt-oss-120b-default
+--gpt-oss-20b-default --help --ignore-eos --jinja --kv-offload --kv-unified
+--list-devices --log-disable --log-jsonl --log-prefix --log-timestamps
+--log-verbose --lora-init-without-apply --metrics --mmproj-auto
+--mmproj-offload --models-autoload --no-agent --no-cache-idle-slots
+--no-cache-prompt --no-cont-batching --no-context-shift
+--no-cors-credentials --no-escape --no-host --no-jinja --no-kv-offload
+--no-kv-unified --no-log-jsonl --no-log-prefix --no-log-timestamps
+--no-mmproj --no-mmproj-auto --no-mmproj-offload --no-models-autoload
+--no-op-offload --no-perf --no-prefill-assistant --no-reasoning-preserve
+--no-repack --no-skip-chat-parsing --no-slots
+--no-spec-draft-backend-sampling --no-ui --no-ui-mcp-proxy --no-warmup
+--no-webui --no-webui-mcp-proxy --offline --op-offload --perf
+--prefill-assistant --props --reasoning-preserve --repack --rerank
+--reranking --reuse-port --skip-chat-parsing --slots --spec-default
+--spec-draft-backend-sampling --spec-draft-cpu-moe --special --spm-infill
+--swa-full --ui --ui-mcp-proxy --usage --verbose --version
+--vision-gemma-12b-default --vision-gemma-4b-default --warmup --webui
+--webui-mcp-proxy -ag -bs -cb -cl -cmoe -cmoed -e -h -kvo -kvu -nkvo -no-ag
+-no-kvu -nocb -nr -sp -v`
+    .split(/\s+/)
+    .map((flag) => [flag, 0]),
+).set('--control-vector-layer-range', 2)
+
+// Preserves every other option and operand in valid b12110 arguments.
 function withoutDefrag(args: string[]) {
   const kept: string[] = []
-  for (let i = 0; i < args.length; i++) {
-    const next = args[i + 1]
-    if (
-      defragFlags.includes(optionName(args[i])) &&
-      next !== undefined &&
-      !Number.isNaN(parseFloat(next))
-    ) {
-      i++
-    } else kept.push(args[i])
+  for (let i = 0; i < args.length; ) {
+    const flag = optionName(args[i])
+    const end = i + 1 + (b12110OperandCounts.get(flag) ?? 1)
+    if (!defragFlags.includes(flag)) kept.push(...args.slice(i, end))
+    i = end
   }
   return kept
 }
