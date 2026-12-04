@@ -6,7 +6,7 @@ const variant = process.env.VARIANT || 'generic'
 type Mutable<T> = { -readonly [K in keyof T]: Mutable<T[K]> }
 const mutable = <T>(value: T): Mutable<T> => value as Mutable<T>
 
-const upstreamTag = 'v1.1.0'
+const upstreamTag = 'v1.1.1'
 
 const imageConfigs = {
   generic: {
