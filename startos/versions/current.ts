@@ -1,129 +1,58 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
-import { storeJson } from '../fileModels/store.json'
-import { optionName, splitExtraArgs } from '../utils'
 
-// A deprecated no-op through b12110; from b12359 llama-server refuses to
-// start with it.
-const defragFlags = ['-dt', '--defrag-thold']
-
-// Operand counts other than one, from b12110 common/arg.cpp.
-const b12110OperandCounts = new Map<string, number>(
-  `--agent --backend-sampling --cache-idle-slots --cache-list --cache-prompt
---check-tensors --completion-bash --connect --cont-batching --context-shift
---cors-credentials --cpu-moe --cpu-moe-draft --embd-gemma-default
---embedding --embeddings --escape --fim-qwen-1.5b-default
---fim-qwen-14b-spec --fim-qwen-30b-default --fim-qwen-3b-default
---fim-qwen-7b-default --fim-qwen-7b-spec --gpt-oss-120b-default
---gpt-oss-20b-default --help --ignore-eos --jinja --kv-offload --kv-unified
---list-devices --log-disable --log-jsonl --log-prefix --log-timestamps
---log-verbose --lora-init-without-apply --metrics --mmproj-auto
---mmproj-offload --models-autoload --no-agent --no-cache-idle-slots
---no-cache-prompt --no-cont-batching --no-context-shift
---no-cors-credentials --no-escape --no-host --no-jinja --no-kv-offload
---no-kv-unified --no-log-jsonl --no-log-prefix --no-log-timestamps
---no-mmproj --no-mmproj-auto --no-mmproj-offload --no-models-autoload
---no-op-offload --no-perf --no-prefill-assistant --no-reasoning-preserve
---no-repack --no-skip-chat-parsing --no-slots
---no-spec-draft-backend-sampling --no-ui --no-ui-mcp-proxy --no-warmup
---no-webui --no-webui-mcp-proxy --offline --op-offload --perf
---prefill-assistant --props --reasoning-preserve --repack --rerank
---reranking --reuse-port --skip-chat-parsing --slots --spec-default
---spec-draft-backend-sampling --spec-draft-cpu-moe --special --spm-infill
---swa-full --ui --ui-mcp-proxy --usage --verbose --version
---vision-gemma-12b-default --vision-gemma-4b-default --warmup --webui
---webui-mcp-proxy -ag -bs -cb -cl -cmoe -cmoed -e -h -kvo -kvu -nkvo -no-ag
--no-kvu -nocb -nr -sp -v`
-    .split(/\s+/)
-    .map((flag) => [flag, 0]),
-).set('--control-vector-layer-range', 2)
-
-// Preserves every other option and operand in valid b12110 arguments.
-function withoutDefrag(args: string[]) {
-  const kept: string[] = []
-  for (let i = 0; i < args.length; ) {
-    const flag = optionName(args[i])
-    const end = i + 1 + (b12110OperandCounts.get(flag) ?? 1)
-    if (!defragFlags.includes(flag)) kept.push(...args.slice(i, end))
-    i = end
-  }
-  return kept
-}
-
-const cleanExtraArgs = <S extends { extraArgs?: string }>(s: S): S => {
-  if (!s.extraArgs) return s
-  const args = splitExtraArgs(s.extraArgs)
-  const kept = withoutDefrag(args)
-  if (kept.length === args.length) return s
-  return { ...s, extraArgs: kept.join(' ') || undefined }
-}
-
-const links = `[v1.0.0](https://github.com/ggml-org/llama.cpp/releases/tag/v1.0.0) · [v1.1.0](https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0) · [b12110…b12774](https://github.com/ggml-org/llama.cpp/compare/b12110...b12774)`
+const links = `[v1.1.1](https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.1) · [b12774…b12977](https://github.com/ggml-org/llama.cpp/compare/b12774...b12977)`
 
 export const current = VersionInfo.of({
-  version: '12774:0',
+  version: '12977:0',
   releaseNotes: {
-    en_US: `Updated llama.cpp to v1.1.0 (build b12774).
+    en_US: `Updated llama.cpp to v1.1.1 (build b12977).
 
-- Redesigned chat web UI, now called Llama Chat: chat groups, message search, voice messages and dictation, a live markdown editor and a faster first load
-- New models, including Kimi-K3.1, MiniMax-M3.1, Ripple and Inkling 2, and an OpenAI-compatible text-to-speech endpoint for speech models
-- Faster inference on NVIDIA, AMD and Intel GPUs and on ARM CPUs, and an optional FP8 KV cache that uses less memory
-- Hardened the server against cross-site requests and server-side request forgery
-- llama.cpp no longer accepts \`--defrag-thold\`; it is removed from your extra arguments so the server keeps starting
+- New models, including Qwen4-35B-A3B, Amazon Ergo, MiniCPM5 MoE and Apertus v1.5
+- Llama Chat can move a long-running shell command to the background, show its output and stop it, and lists a conversation's background tasks under the chat form
+- Llama Chat can share a conversation to a Hugging Face dataset, shows every image of a conversation in one slideshow, and picks up a reply that dropped while the page was away
+- Fixed generation stalling after a checkpoint restore at temperature 0, and cross-origin requests failing when several allowed origins are configured
+- Faster inference on NVIDIA, AMD and Vulkan GPUs
 
 Full release notes: ${links}`,
-    es_ES: `Actualiza llama.cpp a v1.1.0 (compilación b12774).
+    es_ES: `Actualiza llama.cpp a v1.1.1 (compilación b12977).
 
-- Interfaz web de chat rediseñada, ahora llamada Llama Chat: grupos de chats, búsqueda de mensajes, mensajes de voz y dictado, un editor de markdown en vivo y una primera carga más rápida
-- Nuevos modelos, entre ellos Kimi-K3.1, MiniMax-M3.1, Ripple e Inkling 2, y un endpoint de texto a voz compatible con OpenAI para modelos de voz
-- Inferencia más rápida en GPU NVIDIA, AMD e Intel y en CPU ARM, y una caché KV FP8 opcional que usa menos memoria
-- Servidor reforzado contra solicitudes entre sitios y falsificación de solicitudes del lado del servidor
-- llama.cpp ya no acepta \`--defrag-thold\`; se elimina de sus argumentos adicionales para que el servidor siga arrancando
+- Nuevos modelos, entre ellos Qwen4-35B-A3B, Amazon Ergo, MiniCPM5 MoE y Apertus v1.5
+- Llama Chat puede pasar a segundo plano un comando de shell de larga duración, mostrar su salida y detenerlo, y lista las tareas en segundo plano de una conversación bajo el formulario del chat
+- Llama Chat puede compartir una conversación en un dataset de Hugging Face, muestra todas las imágenes de una conversación en una sola presentación y recupera una respuesta que se cortó mientras la página no estaba activa
+- Corregido el bloqueo de la generación tras restaurar un punto de control con temperatura 0, y el fallo de las solicitudes entre orígenes cuando se configuran varios orígenes permitidos
+- Inferencia más rápida en GPU NVIDIA, AMD y Vulkan
 
 Notas completas: ${links}`,
-    de_DE: `Aktualisiert llama.cpp auf v1.1.0 (Build b12774).
+    de_DE: `Aktualisiert llama.cpp auf v1.1.1 (Build b12977).
 
-- Überarbeitete Chat-Weboberfläche, jetzt Llama Chat genannt: Chat-Gruppen, Nachrichtensuche, Sprachnachrichten und Diktat, ein Live-Markdown-Editor und ein schnellerer erster Start
-- Neue Modelle, darunter Kimi-K3.1, MiniMax-M3.1, Ripple und Inkling 2, sowie ein OpenAI-kompatibler Text-to-Speech-Endpunkt für Sprachmodelle
-- Schnellere Inferenz auf NVIDIA-, AMD- und Intel-GPUs sowie ARM-CPUs und ein optionaler FP8-KV-Cache mit geringerem Speicherbedarf
-- Server gegen Cross-Site-Anfragen und Server-Side Request Forgery gehärtet
-- llama.cpp akzeptiert \`--defrag-thold\` nicht mehr; es wird aus Ihren zusätzlichen Argumenten entfernt, damit der Server weiter startet
+- Neue Modelle, darunter Qwen4-35B-A3B, Amazon Ergo, MiniCPM5 MoE und Apertus v1.5
+- Llama Chat kann einen lang laufenden Shell-Befehl in den Hintergrund verschieben, seine Ausgabe anzeigen und ihn beenden, und listet die Hintergrundaufgaben einer Unterhaltung unter dem Chat-Formular auf
+- Llama Chat kann eine Unterhaltung in ein Hugging-Face-Dataset teilen, zeigt alle Bilder einer Unterhaltung in einer Diashow und setzt eine Antwort fort, die abbrach, während die Seite nicht aktiv war
+- Behoben: Generierung blieb nach dem Wiederherstellen eines Checkpoints bei Temperatur 0 hängen, und Cross-Origin-Anfragen schlugen fehl, wenn mehrere erlaubte Origins konfiguriert sind
+- Schnellere Inferenz auf NVIDIA-, AMD- und Vulkan-GPUs
 
 Vollständige Versionshinweise: ${links}`,
-    pl_PL: `Aktualizuje llama.cpp do v1.1.0 (kompilacja b12774).
+    pl_PL: `Aktualizuje llama.cpp do v1.1.1 (kompilacja b12977).
 
-- Przeprojektowany webowy interfejs czatu, teraz pod nazwą Llama Chat: grupy czatów, wyszukiwanie wiadomości, wiadomości głosowe i dyktowanie, edytor markdown na żywo i szybsze pierwsze ładowanie
-- Nowe modele, m.in. Kimi-K3.1, MiniMax-M3.1, Ripple i Inkling 2, oraz zgodny z OpenAI endpoint zamiany tekstu na mowę dla modeli mowy
-- Szybsze wnioskowanie na kartach NVIDIA, AMD i Intel oraz procesorach ARM, a także opcjonalna pamięć podręczna KV w FP8, która zużywa mniej pamięci
-- Wzmocniona ochrona serwera przed żądaniami międzywitrynowymi i fałszowaniem żądań po stronie serwera
-- llama.cpp nie akceptuje już \`--defrag-thold\`; flaga zostaje usunięta z dodatkowych argumentów, aby serwer nadal się uruchamiał
+- Nowe modele, m.in. Qwen4-35B-A3B, Amazon Ergo, MiniCPM5 MoE i Apertus v1.5
+- Llama Chat potrafi przenieść długo działające polecenie powłoki do tła, pokazać jego wyjście i je zatrzymać, a zadania w tle danej rozmowy wyświetla pod formularzem czatu
+- Llama Chat potrafi udostępnić rozmowę w zbiorze danych Hugging Face, pokazuje wszystkie obrazy rozmowy w jednym pokazie slajdów i wznawia odpowiedź przerwaną, gdy strona była nieaktywna
+- Naprawiono zatrzymywanie się generowania po przywróceniu punktu kontrolnego przy temperaturze 0 oraz błędy żądań międzydomenowych przy kilku skonfigurowanych dozwolonych źródłach
+- Szybsze wnioskowanie na kartach NVIDIA, AMD i Vulkan
 
 Pełne informacje o wydaniu: ${links}`,
-    fr_FR: `Met à jour llama.cpp vers v1.1.0 (version b12774).
+    fr_FR: `Met à jour llama.cpp vers v1.1.1 (version b12977).
 
-- Interface web de chat repensée, désormais appelée Llama Chat : groupes de discussions, recherche de messages, messages vocaux et dictée, éditeur markdown en direct et premier chargement plus rapide
-- Nouveaux modèles, dont Kimi-K3.1, MiniMax-M3.1, Ripple et Inkling 2, et un point de terminaison de synthèse vocale compatible OpenAI pour les modèles vocaux
-- Inférence plus rapide sur les GPU NVIDIA, AMD et Intel et sur les CPU ARM, et un cache KV FP8 optionnel qui utilise moins de mémoire
-- Serveur renforcé contre les requêtes intersites et la falsification de requêtes côté serveur
-- llama.cpp n'accepte plus \`--defrag-thold\` ; il est retiré de vos arguments supplémentaires pour que le serveur continue de démarrer
+- Nouveaux modèles, dont Qwen4-35B-A3B, Amazon Ergo, MiniCPM5 MoE et Apertus v1.5
+- Llama Chat peut passer en arrière-plan une commande shell longue, afficher sa sortie et l'arrêter, et liste les tâches en arrière-plan d'une conversation sous le formulaire de chat
+- Llama Chat peut partager une conversation dans un dataset Hugging Face, affiche toutes les images d'une conversation dans un seul diaporama et reprend une réponse interrompue pendant que la page était inactive
+- Correction du blocage de la génération après la restauration d'un point de contrôle à température 0, et de l'échec des requêtes cross-origin lorsque plusieurs origines autorisées sont configurées
+- Inférence plus rapide sur les GPU NVIDIA, AMD et Vulkan
 
 Notes de version complètes : ${links}`,
   },
   migrations: {
-    up: async ({ effects }) => {
-      await storeJson.update(effects, (store) => {
-        if (!store) return null
-        const custom = store.modelSelection?.custom
-        return {
-          ...store,
-          settingsArgs: store.settingsArgs && withoutDefrag(store.settingsArgs),
-          modelSelection: store.modelSelection && {
-            ...store.modelSelection,
-            custom: custom && cleanExtraArgs(custom),
-          },
-          modelSettings: store.modelSettings?.map(cleanExtraArgs),
-        }
-      })
-    },
+    up: async ({ effects }) => {},
     down: IMPOSSIBLE,
   },
 })
