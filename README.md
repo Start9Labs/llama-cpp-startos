@@ -35,8 +35,6 @@
 
 ## Image and Container Runtime
 
-Requires StartOS 0.4.1 or later.
-
 The upstream image runs with its CA store upgraded by the root `Dockerfile` (a temporary layer that comes out once upstream ships an image built on a fixed store). **The package is built four times** — one variant per accelerator — and StartOS installs whichever matches your hardware. Images are pinned to a stable release's tag; the package's upstream version is the build number of that release's commit, with the `b` prefix removed.
 
 | Variant   | Upstream image | Architectures   | Selected when                                |
@@ -205,11 +203,11 @@ With no model selected the daemon idles rather than exiting, and the check's fai
 
 ## Backups and Restore
 
-The `main` and `public` volumes are backed up — `sdk.Backups.ofVolumes('main', 'public')` — with one exclusion: `setOptions({ exclude: ['models/'] })` leaves out `/data/models`, the model cache. No dump step.
+Backups copy the `main` and `public` volumes, excluding only the top-level `models/` directory in `main` (`/data/models` in the server container).
 
 - **Included:** `store.json` with the model selection and password, and `credentials.json` with the API key, so dependent services keep working after a restore.
-- **Excluded:** every downloaded model. Weights are re-downloadable from upstream, so the backup stays small rather than being dominated by the cache.
-- **Restore:** the selection, password and API key come back and no tasks are raised. The selected model is downloaded again on the first start, inside the health check's one-hour grace.
+- **Excluded:** the model cache. Updating a backup removes any model cache left in that backup.
+- **Restore:** the selection, password and API key come back and no tasks are raised. If the selected model is still available upstream, it downloads again on the first start, inside the health check's one-hour grace.
 
 ## Limitations and Differences
 
@@ -221,10 +219,9 @@ The `main` and `public` volumes are backed up — `sdk.Backups.ofVolumes('main',
    StartOS cannot tell usable Intel GPUs from old ones by product name, so the Vulkan build wraps `llama-server` in `utils.ts` `vulkanFallbackScript`: if it exits with `Unsupported device` or `does not support 16-bit storage` (e.g. an Intel Bay Trail iGPU), it restarts once with `--device none` and logs a notice. Any other failure exits as before. It retries Vulkan first on every start.
 6. **Model presets are filtered by detected memory**, and the fit estimate is approximate — a preset that is enabled can still be tight at large context sizes.
 7. **Extra server flags are split on whitespace**, so quoted arguments containing spaces do not survive.
-8. **Models are excluded from backups.** After a restore, the selected model downloads again on first start.
-9. **Downloaded models are listed by repo and file.** A cached file matching a curated preset's quant is not duplicated; other quants from the same repo remain separate entries. Settings are remembered per model, so deleting a model with Delete Model Cache and downloading it again keeps them.
-10. **Saved inference states are upstream-version-specific.** Custom `--slot-save-path` caches may need to be recreated after an update; the package does not convert them. This does not affect downloaded GGUF weights or `store.json`.
-11. **A Custom or downloaded model's HuggingFace repo must stay public.** If its publisher withdraws or gates it, `llama-server` logs `get_repo_commit: error: GET failed (401)` and fails to start unless that model's weights are already cached. Choose another model in Set Model. Presets are moved to a public repo by a package update instead.
+8. **Downloaded models are listed by repo and file.** A cached file matching a curated preset's quant is not duplicated; other quants from the same repo remain separate entries. Settings are remembered per model, so deleting a model with Delete Model Cache and downloading it again keeps them.
+9. **Saved inference states are upstream-version-specific.** Custom `--slot-save-path` caches may need to be recreated after an update; the package does not convert them. This does not affect downloaded GGUF weights or `store.json`.
+10. **A Custom or downloaded model's HuggingFace repo must stay public.** If its publisher withdraws or gates it, `llama-server` logs `get_repo_commit: error: GET failed (401)` and fails to start unless that model's weights are already cached. Choose another model in Set Model. Presets are moved to a public repo by a package update instead.
 
 ---
 
