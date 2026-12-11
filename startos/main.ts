@@ -7,6 +7,7 @@ import {
   cacheDir,
   entryLabel,
   listCachedModels,
+  modelCacheSubpath,
   readdirSafe,
 } from './modelCache'
 import {
@@ -16,6 +17,8 @@ import {
   launcherEnv,
   serverLauncher,
 } from './utils'
+
+const dataMountpoint = '/data'
 
 export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting llama.cpp!'))
@@ -40,9 +43,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'llama-cpp' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'main',
+      volume: sdk.volumes.main,
       subpath: null,
-      mountpoint: '/data',
+      mountpoint: dataMountpoint,
       readonly: false,
     }),
     'llama-cpp-sub',
@@ -83,8 +86,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
     exec: {
       command,
       env: {
-        LLAMA_CACHE: '/data/models',
-        HF_HOME: '/data/huggingface',
+        LLAMA_CACHE: `${dataMountpoint}/${modelCacheSubpath}`,
+        HF_HOME: `${dataMountpoint}/huggingface`,
         ...launcherEnv,
         FALLBACK_MESSAGE: i18n(
           'llama.cpp cannot use this GPU, so it is running on the CPU instead.',

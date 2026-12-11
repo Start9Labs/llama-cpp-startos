@@ -2,8 +2,10 @@ import { lstat, readdir, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { sdk } from './sdk'
 
+export const modelCacheSubpath = 'models'
+
 // llama-server's LLAMA_CACHE (see main.ts), as seen from the action.
-export const cacheDir = sdk.volumes.main.subpath('models')
+export const cacheDir = sdk.volumes.main.subpath(modelCacheSubpath)
 
 // llama.cpp stores `-hf` downloads in the HuggingFace hub layout
 // (common/hf-cache.cpp): `models--<org>--<repo>/` holding `blobs/` (the
